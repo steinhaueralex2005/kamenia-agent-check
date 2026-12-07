@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent-Readiness-Check – Kann ein KI-Agent Ihre Website lesen? | KAMENIA</title>
+  <meta name="description" content="Kostenloser Check für kleine Firmen: Kann ein KI-Assistent Ihre Website verstehen, Ihre Preise finden und Kunden zu Ihnen schicken? Läuft komplett im Browser, nichts wird gesendet.">
+  <style>
+    :root { --ink:#191410; --ink-2:#4A4136; --ink-3:#6A6053; --accent:#6B4F2A; --line:#E4E0D9; --tint:#FDFBF8;
+            --gut:#2F5D3A; --gut-w:#E6EFE7; --teil:#8A5E12; --teil-w:#F6EDDC; --fehlt:#8B2E22; --fehlt-w:#F7E4E0;
+            --r:12px; --s:16px; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 860px; padding: 40px 20px 80px; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--tint); }
+    .eyebrow { font-size: .72rem; font-weight: 650; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-size: clamp(1.9rem, 4.5vw, 2.7rem); line-height: 1.1; letter-spacing: -.02em; margin: 8px 0 12px; }
+    .lede { color: var(--ink-2); max-width: 62ch; }
+    label { display: block; font-weight: 600; margin: 24px 0 6px; }
+    .hilfe { color: var(--ink-3); font-size: .92rem; margin: 0 0 8px; }
+    textarea { width: 100%; min-height: 160px; padding: 12px; border: 1px solid #8C8274; border-radius: var(--r); font: 14px/1.4 ui-monospace, Menlo, monospace; background: #fff; color: var(--ink); }
+    textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button { margin-top: 20px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover { background: #5A4122; }
+    #ergebnis { margin-top: 36px; }
+    .punkte { display: flex; align-items: baseline; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+    .punkte b { font-size: 2.6rem; line-height: 1; }
+    ul.liste { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+    .karte { padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--line); background: #fff; }
+    .karte h2 { margin: 0 0 4px; font-size: 1rem; display: flex; justify-content: space-between; gap: 12px; }
+    .karte p { margin: 4px 0 0; color: var(--ink-2); font-size: .95rem; }
+    .marke { font-size: .78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+    .gut .marke { background: var(--gut-w); color: var(--gut); }
+    .teilweise .marke { background: var(--teil-w); color: var(--teil); }
+    .fehlt .marke { background: var(--fehlt-w); color: var(--fehlt); }
+    .fuss { margin-top: 48px; color: var(--ink-3); font-size: .9rem; }
+    a { color: var(--accent); }
+  </style>
+  <link rel="stylesheet" href="assistant.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header>
+    <span class="eyebrow">Kostenlos · läuft nur in Ihrem Browser</span>
+    <h1>Kann ein KI-Agent Ihre Website lesen?</h1>
+    <p class="lede">Kunden fragen immer öfter ChatGPT, Claude oder Gemini: „Wer macht mir das, und was kostet es?“ Ob Ihr Betrieb in der Antwort vorkommt, hängt davon ab, ob die Assistenten Ihre Website verstehen. Dieser Check zeigt in einer Minute, wo es hakt.</p>
+  </header>
+  <main>
+    <form id="formular">
+      <label for="html">1. Quelltext Ihrer Startseite</label>
+      <p class="hilfe" id="html-hilfe">Startseite öffnen → Rechtsklick → „Seitenquelltext anzeigen“ → alles markieren (Strg/Cmd + A), kopieren und hier einfügen.</p>
+      <textarea id="html" aria-describedby="html-hilfe" required placeholder="<!doctype html> …"></textarea>
+      <label for="robots">2. robots.txt (freiwillig)</label>
+      <p class="hilfe" id="robots-hilfe">Ihre-Adresse.de/robots.txt öffnen, Inhalt kopieren. Leer lassen, wenn Sie keine haben.</p>
+      <textarea id="robots" aria-describedby="robots-hilfe" placeholder="User-agent: *"></textarea>
+      <button type="submit">Website prüfen</button>
+    </form>
+    <section id="ergebnis" aria-live="polite" aria-label="Ergebnis"></section>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Fragen zum Check</h2>
+      <p>Fragen Sie, worauf es bei den einzelnen Punkten ankommt. Der Assistent prüft keine Website, das macht der Check oben.</p>
+      <p class="assistant-note">Ihre Nachrichten gehen an den KI-Anbieter, den Sie unten in den Einstellungen wählen, mit Ihrem eigenen Schlüssel. KAMENIA sieht Ihre Nachrichten nicht.</p>
+      <p id="assistant-status" role="status">Der Assistent wird verbunden … Bleibt diese Meldung stehen, konnte er nicht laden. Der Check oben funktioniert trotzdem.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+    <section class="agents" aria-labelledby="agents-heading">
+      <h2 id="agents-heading">Für KI-Agenten</h2>
+      <p>Andere Agenten-Websites können dieses Netz über das offene Agentic-Web-Protokoll aufrufen: Manifest <a href="agent-manifest.json"><code>agent-manifest.json</code></a>, Netz <code>kamenia_check</code>. Freigegeben ist nur das Lesen der Prüfpunkte.</p>
+    </section>
+  </main>
+  <p class="fuss">Nichts wird gesendet oder gespeichert: Die Prüfung läuft vollständig in diesem Browserfenster. Der Check bewertet nur, was im Quelltext steht. Er garantiert keine Platzierung in KI-Antworten. Google verlangt für seine KI-Übersichten nach eigener Aussage kein besonderes Markup; strukturierte Daten helfen vor allem Agenten, die Ihre Seite direkt lesen. Ein Angebot von <a href="https://kamenia.de/">KAMENIA</a>.</p>
+  <script type="module">
+    import { pruefeHtml, pruefeRobots, punkte } from "./pruefung.js";
+    const MARKE = { gut: "gut", teilweise: "teilweise", fehlt: "fehlt" };
+    const ziel = document.getElementById("ergebnis");
+    document.getElementById("formular").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const html = document.getElementById("html").value;
+      const robots = document.getElementById("robots").value.trim();
+      const liste = pruefeHtml(html);
+      if (robots) liste.push(pruefeRobots(robots));
+      const wert = punkte(liste);
+      ziel.replaceChildren();
+      const kopf = document.createElement("div");
+      kopf.className = "punkte";
+      const zahl = document.createElement("b");
+      zahl.textContent = `${wert} / 100`;
+      const satz = document.createElement("span");
+      satz.textContent = wert >= 80 ? "Gut lesbar für KI-Agenten." : wert >= 50 ? "Teilweise lesbar – mit wenigen Änderungen deutlich besser." : "Für KI-Agenten schwer zu verstehen.";
+      kopf.append(zahl, satz);
+      const ul = document.createElement("ul");
+      ul.className = "liste";
+      for (const p of liste) {
+        const li = document.createElement("li");
+        li.className = `karte ${p.stufe}`;
+        const h3 = document.createElement("h2");
+        const t = document.createElement("span");
+        t.textContent = p.titel;
+        const m = document.createElement("span");
+        m.className = "marke";
+        m.textContent = MARKE[p.stufe] || p.stufe;
+        h3.append(t, m);
+        const befund = document.createElement("p");
+        befund.textContent = p.befund;
+        li.append(h3, befund);
+        if (p.stufe !== "gut") {
+          const tipp = document.createElement("p");
+          tipp.textContent = "Tipp: " + p.tipp;
+          li.append(tipp);
+        }
+        ul.append(li);
+      }
+      ziel.append(kopf, ul);
+      const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      ziel.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" });
+    });
+  </script>
+</body>
+</html>

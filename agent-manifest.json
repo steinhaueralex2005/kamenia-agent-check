@@ -1,0 +1,78 @@
+{
+  "brand": "KAMENIA Agent Readiness Check",
+  "networks": [
+    {
+      "name": "kamenia_check",
+      "front_man": "kamenia_check",
+      "hocon": "./kamenia_check.network.json",
+      "description": "Explains what an AI agent needs to read a small business website, using the checks of KAMENIA's free Agent Readiness Check, with one tip per check and the link to run the check.",
+      "tags": [
+        "agent-readiness",
+        "website-check",
+        "german-smb"
+      ],
+      "sample_queries": [
+        "Kann ChatGPT meine Website lesen? Worauf kommt es an?",
+        "What does my website need so that AI assistants can recommend it?",
+        "Wozu brauche ich eine FAQPage?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://kamenia.de"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other sites reach the shared check criteria through the action bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "kamenia_check",
+    "front_man": "kamenia_check",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#6B4F2A"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "kamenia_check",
+        "front_man": "kamenia_check",
+        "aliases": [
+          "kamenia_check",
+          "agent_readiness_check"
+        ],
+        "url": "kamenia_check"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_check_criteria"
+    ]
+  }
+}
