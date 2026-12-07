@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "kamenia_check",
+      "front_man": "kamenia_check",
+      "aliases": [
+        "kamenia_check",
+        "agent_readiness_check"
+      ],
+      "url": "kamenia_check"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
